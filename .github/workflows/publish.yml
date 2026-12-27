@@ -21,7 +21,7 @@ concurrency:
 jobs:
   publish:
     if: >-
-      github.repository == 'SpookySandwich/dsh-plugin-smooth-stream' &&
+      github.repository == 'lsl1931/dsh-smooth-stream-plus' &&
       ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
        (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')))
     runs-on: ubuntu-latest

@@ -1,6 +1,8 @@
-# Smooth Stream for DSH
+# Smooth Stream Plus for DSH
 
-[简体中文](README.md) · [npm](https://www.npmjs.com/package/dsh-plugin-smooth-stream)
+[简体中文](README.md) · [npm](https://www.npmjs.com/package/dsh-smooth-stream-plus)
+
+This is a community-maintained fork of [SpookySandwich/dsh-plugin-smooth-stream](https://github.com/SpookySandwich/dsh-plugin-smooth-stream), continuing under the MIT license with DSH 0.4 support.
 
 Read [DSH](https://github.com/deepseek-ai/deepseek-harness) replies a paragraph at a time. Scroll up to pause automatic scrolling and back down to resume.
 
@@ -11,10 +13,10 @@ Read [DSH](https://github.com/deepseek-ai/deepseek-harness) replies a paragraph 
 ## Install
 
 ```bash
-dsh plugin --profile web add dsh-plugin-smooth-stream
+dsh plugin --profile web add dsh-smooth-stream-plus
 ```
 
-For DSH Desktop, replace `web` with `desktop`. Restart DSH after installation.
+Requires DSH 0.4.0-rc.1 or a later 0.4.x release. For DSH Desktop, replace `web` with `desktop`. Restart DSH after installation.
 
 Preview all eight animations in **Settings → Smooth Stream**. Lower **Batch size** to see the first paragraph sooner.
 

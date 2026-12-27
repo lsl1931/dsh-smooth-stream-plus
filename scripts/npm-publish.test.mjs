@@ -19,7 +19,7 @@ test('exact tag, package and workflow identity reject arbitrary refs and shell i
   for (const tag of ['', 'main', 'HEAD', 'refs/tags/v1.2.3', 'v01.2.3', 'v1.2.3\n', 'v1.2.3;echo bad', 'v1.2.3-rc.1', '--help', 'v1.2.3/other']) {
     assert.throws(() => versionOf(tag));
   }
-  const repository = `SpookySandwich/${config.name}`;
+  const repository = `lsl1931/${config.name}`;
   const env = { GITHUB_REPOSITORY: repository, GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF: `refs/heads/${config.branch}`, INPUT_TAG: 'v1.2.3' };
   env.GITHUB_WORKFLOW_REF = `${repository}/.github/workflows/publish.yml@${env.GITHUB_REF}`;
   assert.equal(eventTag(env), 'v1.2.3');
@@ -64,9 +64,9 @@ test('archive retry verifies bytes and never overwrites a collision', async () =
   assert.equal(uploads, 1);
 });
 
-const repositoryURL = `https://github.com/SpookySandwich/${config.name}`;
+const repositoryURL = `https://github.com/lsl1931/${config.name}`;
 const workflowCommit = 'b'.repeat(40); // Deliberately different from release gitHead.
-const publishingRun = { id: 123, run_attempt: 1, repository: { full_name: `SpookySandwich/${config.name}` },
+const publishingRun = { id: 123, run_attempt: 1, repository: { full_name: `lsl1931/${config.name}` },
   path: '.github/workflows/publish.yml', event: 'workflow_dispatch', head_branch: config.branch, head_sha: workflowCommit };
 const invocation = `${repositoryURL}/actions/runs/123/attempts/1`;
 const provenanceType = 'https://slsa.dev/provenance/v1';

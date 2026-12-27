@@ -37,9 +37,9 @@ async function stop() {
 try {
   await mkdir(join(profile, 'node_modules'), { recursive: true });
   await symlink(join(modules, '@deepseek-ai'), join(profile, 'node_modules', '@deepseek-ai'), 'junction');
-  await symlink(pluginRoot, join(profile, 'node_modules', 'dsh-plugin-smooth-stream'), 'junction');
+  await symlink(pluginRoot, join(profile, 'node_modules', 'dsh-smooth-stream-plus'), 'junction');
   await writeFile(join(profile, 'package.json'), JSON.stringify({ name: 'smooth-stream-qa', private: true,
-    dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', 'dsh-plugin-smooth-stream'] } } }));
+    dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', 'dsh-smooth-stream-plus'] } } }));
   await copyFile(join(root, 'test/fixtures/dsh-acceptance.mjs'), join(profile, 'fixture.mjs'));
   let patch = '- insert:\n    - id: offline-qa\n      name: ./fixture.mjs\n';
   if (translation) {
@@ -391,7 +391,7 @@ try {
       if (process.env.DSH_QA_REVEAL === '1' && phase === 'fresh') {
         // A finished entrance must leave no clip or mask behind: either would cut
         // a wide table that extends past its block, which no longer scrolls.
-        const key = 'dsh-plugin-smooth-stream:settings';
+        const key = 'dsh-smooth-stream-plus:settings';
         const stored = await page.evaluate(key => localStorage.getItem(key), key);
         const openReveal = async value => {
           await page.evaluate(([key, value]) => localStorage.setItem(key, JSON.stringify(value)), [key, value]);

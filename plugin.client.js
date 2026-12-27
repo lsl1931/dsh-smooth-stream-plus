@@ -1,4 +1,4 @@
-// dsh-plugin-smooth-stream v1.1
+// dsh-smooth-stream-plus v1.6.12 (forked from dsh-plugin-smooth-stream v1.6.11)
 // Smooth assistant output for DeepSeek Harness.
 
 const SUMMARY_TICK_MS = 1000;
@@ -18,7 +18,7 @@ const SPEC_PRIMITIVES = '@deepseek-ai/dsh-client-ui-primitives';
 // User-tunable behavior, persisted per browser. Everything here has a safe
 // default equal to the plugin's historical behavior, so an absent or corrupt
 // stored value can never change what existing users see.
-const SETTINGS_KEY = 'dsh-plugin-smooth-stream:settings';
+const SETTINGS_KEY = 'dsh-smooth-stream-plus:settings';
 const SETTINGS_DEFAULTS = {
   // Master switch: off restores the host's own renderer live.
   enabled: true,
@@ -806,13 +806,14 @@ function IconChevron14(className) {
 }
 
 return {
-  inject: ['timer', 'slots', 'locale', 'modules'],
+  // DSH 0.4 moved the timer service key from 'timer' to 'std:timer'.
+  inject: ['std:timer', 'slots', 'locale', 'modules'],
   apply(ctx) {
     const slots = ctx.get('slots');
-    if (slots === undefined) throw new Error('[dsh-plugin-smooth-stream] Missing DSH slots service; check client dependencies.');
+    if (slots === undefined) throw new Error('[dsh-smooth-stream-plus] Missing DSH slots service; check client dependencies.');
     ctx.effect(function () { return styles.insert(CSS + hostTableCss()); });
 
-    const I18N_NS = 'dsh-plugin-smooth-stream';
+    const I18N_NS = 'dsh-smooth-stream-plus';
     const I18N = {
       en: {
         nav: 'Smooth Stream',
@@ -1463,7 +1464,7 @@ return {
           }, t('reset')),
           React.createElement('a', {
             className: 'dss-set-link',
-            href: 'https://github.com/SpookySandwich/dsh-plugin-smooth-stream',
+            href: 'https://github.com/lsl1931/dsh-smooth-stream-plus',
             target: '_blank',
             rel: 'noreferrer',
           }, 'GitHub ↗')
@@ -1526,7 +1527,7 @@ return {
             );
             current = function () { active = false; dispose(); };
           } catch (e) {
-            console.warn('[dsh-plugin-smooth-stream] Unable to register assistant rendering.', e);
+            console.warn('[dsh-smooth-stream-plus] Unable to register assistant rendering.', e);
             current = null;
           }
         } else if (!on && current !== null) {

@@ -1,7 +1,7 @@
 {
-  "name": "dsh-plugin-smooth-stream",
-  "version": "1.6.11",
-  "description": "Read DeepSeek Harness replies a few paragraphs at a time. Choose how the text appears and how the page scrolls.",
+  "name": "dsh-smooth-stream-plus",
+  "version": "1.6.12",
+  "description": "Read DeepSeek Harness replies a few paragraphs at a time. Choose how the text appears and how the page scrolls. Community fork with DSH 0.4 support.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -20,9 +20,18 @@
     "plugin.client.js"
   ],
   "license": "MIT",
+  "author": "lsl1931",
+  "homepage": "https://github.com/lsl1931/dsh-smooth-stream-plus#readme",
+  "bugs": {
+    "url": "https://github.com/lsl1931/dsh-smooth-stream-plus/issues"
+  },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/SpookySandwich/dsh-plugin-smooth-stream.git"
+    "url": "git+https://github.com/lsl1931/dsh-smooth-stream-plus.git"
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": "^0.4.0-rc.1"
   },
   "keywords": [
     "dsh",

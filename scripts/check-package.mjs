@@ -17,7 +17,7 @@ try {
   const [pack] = JSON.parse(result.stdout);
   const files = new Map(pack.files.map(file => [file.path, file.size]));
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-  assert.equal(pkg.engines?.dsh, undefined, 'Leave DSH versions unrestricted');
+  assert.equal(pkg.engines?.dsh, '^0.4.0-rc.1', 'Declare the DSH 0.4 compatibility range');
   for (const name of Object.keys(pkg.peerDependencies ?? {})) {
     assert.doesNotMatch(name, /^@deepseek-ai\/dsh(?:-|$)/, 'DSH also checks peer versions on startup');
   }

@@ -1,4 +1,4 @@
-# dsh-plugin-smooth-stream: client-only UI plugin. The host half is a no-op.
+# dsh-smooth-stream-plus: client-only UI plugin. The host half is a no-op.
 - insert:
     - id: smooth-stream
-      name: dsh-plugin-smooth-stream
+      name: dsh-smooth-stream-plus

@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { setTimeout as delay } from 'node:timers/promises';
 
-export const config = { name: 'dsh-plugin-smooth-stream', branch: 'main' };
-const repository = `SpookySandwich/${config.name}`;
+export const config = { name: 'dsh-smooth-stream-plus', branch: 'main' };
+const repository = `lsl1931/${config.name}`;
 const registry = 'https://registry.npmjs.org';
 const run = (command, args, options = {}) => execFileSync(command, args, {
   encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...options,

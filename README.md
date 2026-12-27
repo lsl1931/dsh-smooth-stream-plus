@@ -1,6 +1,8 @@
-# Smooth Stream · 平滑输出
+# Smooth Stream Plus · 平滑输出
 
-[English](README.en.md) · [npm](https://www.npmjs.com/package/dsh-plugin-smooth-stream)
+[English](README.en.md) · [npm](https://www.npmjs.com/package/dsh-smooth-stream-plus)
+
+本项目是基于 [SpookySandwich/dsh-plugin-smooth-stream](https://github.com/SpookySandwich/dsh-plugin-smooth-stream) 的社区维护分支，按 MIT 协议继续维护，并适配 DSH 0.4。
 
 [DSH](https://github.com/deepseek-ai/deepseek-harness) 的回复一段段显示。往上翻时暂停跟随，滚回底部继续。
 
@@ -11,10 +13,10 @@
 ## 安装
 
 ```bash
-dsh plugin --profile web add dsh-plugin-smooth-stream
+dsh plugin --profile web add dsh-smooth-stream-plus
 ```
 
-桌面版把 `web` 换成 `desktop`。安装后重启 DSH。
+需要 DSH 0.4.0-rc.1 或更高的 0.4.x。桌面版把 `web` 换成 `desktop`。安装后重启 DSH。
 
 在 **设置 → Smooth Stream** 里预览 8 种动画。想早点看到第一段，就把 **分批大小** 调小。
 

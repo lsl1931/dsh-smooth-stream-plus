@@ -21,7 +21,7 @@ function tableCss(boot) {
       effect(fn) { cleanups.push(fn()); },
       interval() { return () => {}; },
     });
-    const tags = dom.window.document.querySelectorAll('style[data-plugin="dsh-plugin-smooth-stream"]');
+    const tags = dom.window.document.querySelectorAll('style[data-plugin="dsh-smooth-stream-plus"]');
     assert.equal(tags.length, 1);
     return tags[0].textContent;
   } finally {

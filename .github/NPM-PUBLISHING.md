@@ -4,16 +4,22 @@ This infrastructure does not change a plugin version. Merge the reviewed workflo
 to `main` before configuring npm. Existing release tags stay at their original
 commits; do not recreate or move them to pick up the workflow.
 
+> **New-package bootstrap:** `scripts/npm-publish.mjs` verifies an existing npm
+> package document and is intended for later releases. For the first
+> `dsh-smooth-stream-plus` publication, run `npm login` and
+> `npm publish --access public` from a clean checkout, then configure Trusted
+> Publishing below for future versions.
+
 ## One-time account setup (package maintainer)
 
-Open https://www.npmjs.com/package/dsh-plugin-smooth-stream/access and sign in,
+Open https://www.npmjs.com/package/dsh-smooth-stream-plus/access and sign in,
 including any 2FA challenge. In package Settings / Trusted publishing, add GitHub
 Actions with these exact, case-sensitive values:
 
 | Field | Value |
 | --- | --- |
-| Organization or user | `SpookySandwich` |
-| Repository | `dsh-plugin-smooth-stream` |
+| Organization or user | `lsl1931` |
+| Repository | `dsh-smooth-stream-plus` |
 | Workflow filename | `publish.yml` (no directory prefix) |
 | Environment name | Leave blank (this workflow has no environment) |
 | Allowed actions | Enable direct `npm publish` (stage-only is insufficient) |

@@ -10,7 +10,7 @@ import * as ReactDOM from 'react-dom';
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const bundle = readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8');
 const expectedSlots = {
-  'dsh-plugin-smooth-stream': ['conversation.chat.node', 'settings.section'],
+  'dsh-smooth-stream-plus': ['conversation.chat.node', 'settings.section'],
   'dsh-plugin-no-workspace': ['sidebar', 'conversation.composer.bar', 'conversation.hero.workspace'],
   'dsh-plugin-rollout-scout': ['sidebar.footer.action', 'shell.overlay'],
 };
@@ -20,7 +20,7 @@ const requiredModules = {
   workspaces: '@deepseek-ai/dsh-api-workspace-controller',
   locale: '@deepseek-ai/dsh-client-locale',
   modules: '@deepseek-ai/dsh-client-modules',
-  timer: '@deepseek-ai/dsh-cordis-client-runner',
+  'std:timer': '@deepseek-ai/dsh-cordis-client-runner',
 };
 
 test('client waits for its declared DSH services and registers after they become available', async t => {
@@ -49,7 +49,7 @@ test('client waits for its declared DSH services and registers after they become
   const services = {
     slots, sessions: { open() {}, list: { subscribe: () => () => {}, getSnapshot: () => ({ ids: [], byId: {} }) } },
     workspaces: { list: { subscribe: () => () => {}, getSnapshot: () => ({ items: [] }) } },
-    locale: {}, modules: {}, timer: {},
+    locale: {}, modules: {}, 'std:timer': {},
   };
   const fiber = ctx.plugin(plugin);
   await new Promise(resolve => setImmediate(resolve));
