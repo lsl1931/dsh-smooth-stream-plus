@@ -81,7 +81,11 @@ try {
       if (server.exitCode !== null || Date.now() > deadline) throw new Error(`DSH startup failed:\n${output.replace(/token=\S+/g, 'token=[redacted]')}`);
       await new Promise(resolve => setTimeout(resolve, 100));
     }
-    const context = await browser.newContext({ viewport: { width: 1400, height: 1000 }, reducedMotion: 'reduce' });
+    // Pin the browser locale so the isolated profile starts in English and the
+    // fixed English role/text selectors below stay deterministic.
+    const context = await browser.newContext({
+      viewport: { width: 1400, height: 1000 }, reducedMotion: 'reduce', locale: 'en-US',
+    });
     const origin = new URL(launchUrl).origin;
     console.log(`${version} ${phase}: ${origin}`);
     const page = await context.newPage();

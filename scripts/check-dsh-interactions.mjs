@@ -45,8 +45,11 @@ export async function checkInteractions(page, artifacts, label, reasoningText = 
     results[kind] = { selected, quote: await quote.waitFor({ timeout: 2500 }).then(() => true, () => false) };
     if (artifacts) await page.screenshot({ path: join(artifacts, `${label}-${kind}-quote.png`) });
     if (results[kind].quote) {
+      // DSH 0.4 inserts a quote decorator into the composer editor instead of
+      // writing the selected text into the composer seat.
+      const quoteCount = await page.locator('[data-composer-seat] [data-composer-quote]').count();
       await quote.click();
-      await page.waitForFunction(value => document.querySelector('[data-composer-seat]')?.textContent.includes(value), selected);
+      await page.waitForFunction(count => document.querySelectorAll('[data-composer-seat] [data-composer-quote]').length > count, quoteCount);
       results[kind].composer = true;
     }
     await page.mouse.click(5, 5);

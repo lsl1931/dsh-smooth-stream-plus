@@ -156,6 +156,26 @@ function resolveWorkspacePath(cwd, path) {
   const separator = windows && cwd.indexOf('\\') !== -1 ? '\\' : '/';
   return cwd.replace(/[/\\]+$/, '') + separator + path.replace(/^(?:\.?[/\\])+/, '');
 }
+// Match the host's browser-side local image resolution (`fileMediaUrl` and
+// `localPathMediaUrl` from DSH 0.4). MarkdownText only rewrites local image
+// destinations when the owner supplies this resolver.
+function isAbsoluteWorkspacePath(path) {
+  return path.startsWith('/') || /^[A-Za-z]:[/\\]/.test(path) || path.startsWith('\\\\');
+}
+function fileMediaUrl(base, path) {
+  if ((!/^https?:/u.test(base) && !base.startsWith('dsh-app://app/')) || !isAbsoluteWorkspacePath(path)
+    || /^[/\\]{2}/u.test(path) || /[\u0000-\u001f\u007f]/u.test(path)) return undefined;
+  const g = realGlobal();
+  const URLCtor = g && typeof g.URL === 'function' ? g.URL : (typeof URL === 'function' ? URL : null);
+  if (!URLCtor) return undefined;
+  return new URLCtor('api/file?path=' + encodeURIComponent(path), base).href;
+}
+function localPathMediaUrl(base, value) {
+  let path;
+  try { path = decodeURIComponent(String(value).split(/[?#]/u)[0] || ''); }
+  catch (e) { return undefined; }
+  return typeof base === 'string' ? fileMediaUrl(base, path) : undefined;
+}
 function latestLine(text) {
   const t = (text || '').trimEnd();
   const n = t.lastIndexOf('\n');
@@ -478,18 +498,22 @@ function thinkClasses() {
 }
 
 const CSS = [
-  '.dss-root{color:var(--dsw-alias-label-primary);flex-direction:column;font-size:16px;line-height:28px;display:flex}',
-  '.dss-body{flex-direction:column;gap:16px;display:flex}',
+  '.dss-root{color:var(--dsw-alias-label-primary);flex-direction:column;font-size:var(--dsh-content-font-size,14px);line-height:calc(24px + var(--dsh-content-font-delta,0px));display:flex}',
+  '.dss-body{--dss-body-gap:16px;flex-direction:column;gap:var(--dss-body-gap);display:flex}',
+  ':where([data-chat-group-part="reasoning"]) .dss-body{--dss-body-gap:4px}',
+  '.dss-body>[data-turn-process-inline][hidden]{margin-bottom:calc(-1 * var(--dss-body-gap))}',
   '.dss-stopped{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-tertiary);border-radius:6px;align-self:flex-start;padding:0 6px;font-size:11px;line-height:18px}',
   '.dss-dr-root{display:flex;flex-direction:column;width:100%;min-width:0}',
-  '.dss-dr-row{position:relative;overflow:hidden;display:flex;align-items:center;height:24px;min-width:0}',
+  '.dss-dr-row{position:relative;overflow:hidden;display:flex;align-items:center;height:calc(24px + var(--dsh-content-font-delta,0px));min-width:0;color:var(--dsw-alias-label-tertiary);transition:color 100ms ease}',
+  '@media (hover:hover){.dss-dr-row:hover{color:var(--dsw-alias-label-secondary)}}',
   '.dss-dr-row[data-expandable]{cursor:pointer}',
-  '.dss-dr-leading{position:relative;flex:none;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;margin-right:6px;padding:0;border:none;background:none;color:var(--dsw-alias-label-tertiary)}',
+  '.dss-dr-leading{position:relative;flex:none;width:calc(16px + var(--dsh-content-font-delta,0px));height:calc(16px + var(--dsh-content-font-delta,0px));display:inline-flex;align-items:center;justify-content:center;margin-right:6px;padding:0;border:none;background:none;color:inherit}',
+  '.dss-dr-leading svg{width:calc(14px + var(--dsh-content-font-delta,0px));height:calc(14px + var(--dsh-content-font-delta,0px))}',
   '.dss-dr-iconIdle{display:inline-flex;opacity:1;transition:opacity 100ms ease}',
   '.dss-dr-chevronHover{position:absolute;inset:0;margin:auto;opacity:0;transition:opacity 100ms ease;display:inline-flex;align-items:center;justify-content:center;color:var(--dsw-alias-label-secondary)}',
   '.dss-dr-row:hover .dss-dr-iconIdle{opacity:0}',
   '.dss-dr-row:hover .dss-dr-chevronHover{opacity:1}',
-  '.dss-dr-title{flex:none;font-size:14px;line-height:24px;font-weight:400;color:var(--dsw-alias-label-secondary)}',
+  '.dss-dr-title{flex:none;font-size:var(--dsh-content-font-size-secondary,13px);line-height:calc(24px + var(--dsh-content-font-delta,0px));font-weight:400;color:inherit}',
   '.dss-nr-chevron{color:var(--dsw-alias-label-secondary);display:inline-flex}',
   '.dss-nr-root{display:flex;flex-direction:column}',
   '.dss-nr-row{position:relative;overflow:hidden}',
@@ -498,15 +522,15 @@ const CSS = [
   '.dss-nr-separator{flex:none;width:2px;height:2px;margin:0 8px;border-radius:1px;background:var(--dsw-alias-label-caption)}',
   // Settled rows read from the start, so their overflow sits on the right: a
   // fade there replaces the ellipsis, which is the state a reader sees most.
-  '.dss-nr-summary{min-width:0;overflow:hidden;flex:1 1 auto;color:var(--dsw-alias-label-tertiary);font-size:14px;line-height:24px;text-overflow:clip;white-space:nowrap;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 28px);mask-image:linear-gradient(to left,transparent 0,#000 28px)}',
+  '.dss-nr-summary{min-width:0;overflow:hidden;flex:1 1 auto;color:var(--dsw-alias-label-tertiary);font-size:var(--dsh-content-font-size-secondary,13px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px));text-overflow:clip;white-space:nowrap;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 28px);mask-image:linear-gradient(to left,transparent 0,#000 28px)}',
   // Running rows are scrolled to their right edge, so the overflow is on the
   // left. A mask fades the clipped glyphs out over any background; settled rows
   // read from the start and want no mask at all.
   '.dss-nr-summary[data-follow-end]{text-overflow:clip;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 24px);mask-image:linear-gradient(to right,transparent 0,#000 24px)}',
-  '.dss-nr-body{padding:4px 0 4px 22px;min-width:0}',
+  '.dss-nr-body{padding:4px 0 4px calc(22px + var(--dsh-content-font-delta,0px));min-width:0}',
   // Only the local plain-text fallback needs these styles. Child providers
   // own their typography and Markdown whitespace handling.
-  '.dss-nr-body>.dss-line{color:var(--dsw-alias-label-tertiary);font-size:14px;line-height:24px;word-break:break-word}',
+  '.dss-nr-body>.dss-line{color:var(--dsw-alias-label-tertiary);font-size:var(--dsh-content-font-size-secondary,13px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px));word-break:break-word}',
   '.dss-nr-hidden{clip:rect(0 0 0 0);white-space:nowrap;width:1px;height:1px;position:absolute;overflow:hidden}',
   '.dss-sum-fade{display:inline;animation:dss-fade var(--dss-fade-ms,520ms) ease-out both}',
   '.dss-line{display:block}',
@@ -870,6 +894,15 @@ return {
     function MarkdownView(props) {
       const wrapRef = React.useRef(null);
       const seenRef = React.useRef(0);
+      // DSH 0.4 renders local Markdown images only through this owner-provided
+      // resolver. Keep it stable so MarkdownText's streaming cache survives.
+      const pathImages = React.useMemo(function () {
+        return { resolve: function (value) {
+          const g = realGlobal();
+          const base = g && g.document && g.document.baseURI;
+          return typeof base === 'string' ? localPathMediaUrl(base, value) : undefined;
+        } };
+      }, []);
       React.useEffect(function () {
         const host = wrapRef.current;
         if (!host) return;
@@ -895,7 +928,8 @@ return {
           textInteractionSource: props.textInteractionSource === true,
           labels: props.labels,
           codeLabels: props.codeLabels,
-          fileMentions: props.fileMentions
+          fileMentions: props.fileMentions,
+          pathImages: pathImages
         })
         : React.createElement(FallbackMarkdown, { text: props.text });
       const cls = props.animate && props.fromEmpty ? 'dss-mdwrap dss-fresh' : 'dss-mdwrap';
@@ -910,7 +944,20 @@ return {
     }
 
     function ReasoningView(props) {
-      const [expanded, setExpanded] = React.useState(false);
+      const hostDisclosure = typeof props.useDisclosure === 'function' ? props.useDisclosure() : null;
+      const [ownExpanded, setOwnExpanded] = React.useState(false);
+      const expanded = hostDisclosure ? hostDisclosure.expanded : ownExpanded;
+      const toggle = hostDisclosure ? hostDisclosure.toggle : function () { setOwnExpanded(function (v) { return !v; }); };
+      // 0.4 exposes the live work-details policy. Compact mode suppresses the
+      // collapsed preview of settled reasoning; streaming still previews.
+      const previewEnabled = typeof props.usePresentation === 'function'
+        ? props.usePresentation(function (policy) { return policy.settledReasoningPreview !== false; })
+        : true;
+      // 0.4 hides folded reasoning with hidden="until-found" so find-in-page can
+      // reveal it and fold animation stays consistent. Older hosts omit the hook.
+      const groupRef = typeof props.useGroupAction === 'function'
+        ? props.useGroupAction(props.hidden === true, props.reveal || function () {})
+        : null;
       const summaryRef = React.useRef(null);
       const summarySrc = props.summaryText !== undefined ? props.summaryText : props.text;
       const summaryLine = props.running ? latestLine(summarySrc) : firstLine(summarySrc);
@@ -970,7 +1017,6 @@ return {
           }, summary)
         )
       );
-      const toggle = function () { setExpanded(function (v) { return !v; }); };
       const chevron = IconChevron14('dss-nr-chevron');
       const leading = expanded
         ? chevron
@@ -979,13 +1025,16 @@ return {
           IconChevron14('dss-dr-chevronHover')
         );
 
+      if (props.hidden && typeof props.useGroupAction !== 'function') return null;
       return React.createElement('div', {
+        ref: groupRef,
         className: 'dss-dr-root dss-nr-root',
         'data-variant': 'think',
         'data-state': props.running ? 'running' : 'ok',
         'data-settling': settling ? '' : undefined,
         'data-open': expanded || undefined,
-        'data-expanded': expanded || undefined
+        'data-expanded': expanded || undefined,
+        'data-turn-process-inline': props.hidden || undefined
       },
         props.running ? React.createElement('span', { className: 'dss-nr-hidden' }, props.runningLabel || 'Running') : null,
         React.createElement('div', {
@@ -1002,7 +1051,7 @@ return {
         },
           React.createElement('span', { className: 'dss-dr-leading' }, leading),
           React.createElement('span', { className: 'dss-dr-title' }, props.title || 'Think'),
-          expanded || !summary ? null : summaryNode
+          expanded || !summary || !(props.running || previewEnabled) ? null : summaryNode
         ),
         expanded ? body : null
       );
@@ -1053,17 +1102,34 @@ return {
       const streaming = status === 'running';
       const textInteractionSource = data.status === 'settled' && data.finalNode !== undefined && data.finalNode.messageId !== undefined;
       const process = props.turnProcess;
-      const reasoningHidden = process && process.foldable && process.spec.answerStep === data.step
-        && process.spec.inlineReasoning && !process.open;
       const settings = useSettings();
+      // DSH 0.4 can keep every assistant reply outside the folded process.
+      // Its official renderer then hides reasoning on every non-reasoning
+      // seat of a foldable process, not only on the answer step.
+      const keepReplies = typeof props.usePresentation === 'function'
+        ? props.usePresentation(function (policy) { return policy.foldedReplies === 'all'; })
+        : false;
+      const reasoningHidden = !!(process && process.foldable && !process.open
+        && (keepReplies ? props.groupPart !== 'reasoning'
+          : process.spec.answerStep === data.step && process.spec.inlineReasoning));
       const t = typeof props.t === 'function' ? props.t : function (k) { return k; };
 
       const copyLabel = t('copy') || 'Copy';
       const copiedLabel = t('copied') || 'Copied';
       const footnotesLabel = t('markdown.footnotes') || 'Footnotes';
+      const codeLabel = t('codeBlock.title') || 'Code';
+      const wrapLabel = t('codeBlock.wrap') || 'Wrap';
+      const unwrapLabel = t('codeBlock.unwrap') || 'Unwrap';
       const markdownLabels = React.useMemo(function () {
-        return { code: { copyLabel: copyLabel, copiedLabel: copiedLabel }, footnotes: footnotesLabel };
-      }, [copyLabel, copiedLabel, footnotesLabel]);
+        return {
+          code: {
+            copyLabel: copyLabel,
+            copiedLabel: copiedLabel,
+            toolbarLabels: { codeLabel: codeLabel, wrapLabel: wrapLabel, unwrapLabel: unwrapLabel }
+          },
+          footnotes: footnotesLabel
+        };
+      }, [copyLabel, copiedLabel, footnotesLabel, codeLabel, wrapLabel, unwrapLabel]);
 
       const loc = node && node.location;
       const turn = loc && (loc.kind === 'turn' || loc.kind === 'step') ? loc.turn : undefined;
@@ -1076,10 +1142,13 @@ return {
         if (typeof getTriggerProps !== 'function' || typeof resolveFilePath !== 'function' || props.sessionId === undefined) return undefined;
         return function (path) {
           return getTriggerProps(function () {
-            return { kind: 'file', value: { sessionId: props.sessionId, path: resolveFilePath(path) } };
+            const hostId = typeof props.resolveFileHost === 'function' ? props.resolveFileHost() : undefined;
+            const value = { sessionId: props.sessionId, path: resolveFilePath(path) };
+            if (hostId !== undefined) value.hostId = hostId;
+            return { kind: 'file', value: value };
           });
         };
-      }, [getTriggerProps, resolveFilePath, props.sessionId]);
+      }, [getTriggerProps, resolveFilePath, props.sessionId, props.resolveFileHost]);
       const mentions = React.useMemo(function () {
         if (typeof fileMentions !== 'function') return undefined;
         if (!turn || turn.status !== 'closed' || data.finalNode === undefined) return undefined;
@@ -1201,7 +1270,6 @@ return {
             fileMentions: mentions
           }));
         } else if (b.kind === 'reasoning' && typeof b.text === 'string') {
-          if (reasoningHidden) continue;
           const bodyShown = Math.min(stateRef.current.shown[i] || 0, b.text.length);
           const sumShown = Math.min(stateRef.current.sum[i] || 0, b.text.length);
           const batchId = stateRef.current.batch[i] || 0;
@@ -1213,6 +1281,12 @@ return {
             rawText: rawBlocks[i].text,
             text: b.text,
             renderSlot: props.renderSlot,
+            useDisclosure: props.useDisclosure,
+            usePresentation: props.usePresentation,
+            useGroupAction: props.useGroupAction,
+            hidden: reasoningHidden,
+            reveal: process && typeof process.setOpen === 'function'
+              ? function () { process.setOpen(true); } : undefined,
             title: t('message.think'),
             runningLabel: t('row.running'),
             summaryText: b.text.slice(0, sumShown),
@@ -1502,25 +1576,63 @@ return {
                   'conversation.chat.reasoning.body': { kind: 'single', scope: 'session' },
                   'conversation.chat.message.images': { kind: 'single', scope: 'session' }
                 }),
-                // DSH 0.2.2 moved this resolver from owner props to each assistant
-                // entry's injection. Keep the older owner resolver when supplied.
+                // DSH 0.4 binds these through the entry's injection:
+                // resolveFilePath, resolveFileHost and fileMentions. Keep the
+                // older resolver names as aliases for retained hosts.
                 inject: function (sessionId) {
-                  return { resolveClosingFileMentions: function (owner, getFileTriggerProps) {
-                    const service = ctx.get('chatFileMentions');
-                    return service && typeof service.forClosing === 'function' ? service.forClosing(owner, sessionId, getFileTriggerProps) : undefined;
-                  }, resolveSmoothFilePath: function (path) {
+                  function workingHost() {
+                    try {
+                      const sessions = ctx.get('sessions');
+                      if (!sessions || typeof sessions.binding !== 'function') return undefined;
+                      const binding = sessions.binding(sessionId);
+                      const projections = binding && binding.session && binding.session.projections;
+                      const face = projections && typeof projections.faceOf === 'function'
+                        ? projections.faceOf('workingDirectoryHost') : undefined;
+                      const value = face && typeof face.getSnapshot === 'function' ? face.getSnapshot() : undefined;
+                      return value && typeof value === 'object' ? value : undefined;
+                    } catch (e) {
+                      return undefined;
+                    }
+                  }
+                  function resolveFilePath(path) {
                     const sessions = ctx.get('sessions');
                     if (!sessions) return path;
-                    const directory = sessions.binding?.(sessionId)?.session?.projections?.faceOf?.('workingDirectory');
-                    const current = directory?.getSnapshot?.();
-                    if (typeof current === 'string') return resolveWorkspacePath(current, path);
-                    const list = sessions.list?.getSnapshot?.();
-                    const record = list?.byId?.[sessionId];
-                    const projected = list?.projectionsBySession?.[sessionId]?.values?.workingDirectory;
-                    if (typeof projected === 'string') return resolveWorkspacePath(projected, path);
-                    const listed = record?.projectionValues?.workingDirectory;
-                    return resolveWorkspacePath(typeof listed === 'string' ? listed : record?.cwd, path);
-                  } };
+                    const host = workingHost();
+                    let cwd = host && typeof host.cwd === 'string' ? host.cwd : undefined;
+                    try {
+                      const directory = sessions.binding?.(sessionId)?.session?.projections?.faceOf?.('workingDirectory');
+                      const current = directory?.getSnapshot?.();
+                      if (typeof cwd !== 'string' && typeof current === 'string') cwd = current;
+                    } catch (e) {}
+                    if (typeof cwd !== 'string') {
+                      try {
+                        const list = sessions.list?.getSnapshot?.();
+                        const projected = list?.projectionsBySession?.[sessionId]?.values?.workingDirectory;
+                        if (typeof projected === 'string') cwd = projected;
+                        else {
+                          const record = list?.byId?.[sessionId];
+                          const listed = record?.projectionValues?.workingDirectory;
+                          cwd = typeof listed === 'string' ? listed : record?.cwd;
+                        }
+                      } catch (e) {}
+                    }
+                    return resolveWorkspacePath(cwd, path);
+                  }
+                  function closingFileMentions(owner, getFileTriggerProps) {
+                    const service = ctx.get('chatFileMentions');
+                    return service && typeof service.forClosing === 'function' ? service.forClosing(owner, sessionId, getFileTriggerProps) : undefined;
+                  }
+                  function resolveFileHost() {
+                    const host = workingHost();
+                    return host && typeof host.id === 'string' ? host.id : undefined;
+                  }
+                  return {
+                    fileMentions: closingFileMentions,
+                    resolveFilePath: resolveFilePath,
+                    resolveFileHost: resolveFileHost,
+                    resolveClosingFileMentions: closingFileMentions,
+                    resolveSmoothFilePath: resolveFilePath
+                  };
                 }
               },
               RegisteredAssistantNode

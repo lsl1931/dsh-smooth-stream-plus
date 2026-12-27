@@ -30,11 +30,12 @@ test('native Markdown receives labels, streaming and file links; optional host i
   let fileServiceAvailable = true;
   let sessionsAvailable = true;
   let liveCwd = 'C:\\workspace\\initial';
+  let workingHost;
   const record = { cwd: 'C:\\workspace' };
   const list = { byId: { 'qa-session': record } };
   const sessions = {
     list: { getSnapshot: () => list },
-    binding: () => ({ session: { projections: { faceOf: () => ({ getSnapshot: () => liveCwd }) } } }),
+    binding: () => ({ session: { projections: { faceOf: name => ({ getSnapshot: () => name === 'workingDirectoryHost' ? workingHost : liveCwd }) } } }),
   };
   const warnings = [];
   const native = { MarkdownText: React.memo(props => {
@@ -73,7 +74,13 @@ test('native Markdown receives labels, streaming and file links; optional host i
   });
   const attachments = [{ id: 'red' }, { id: 'blue' }];
   const blocks = [{ kind: 'reasoning', text: 'A complete local thought.' }, { kind: 'text', text: 'A completed paragraph.\n\n' }, ...attachments.map(attachment => ({ kind: 'image', attachment }))];
-  const tLabel = key => ({ copy: '复制', copied: '已复制', 'markdown.footnotes': '脚注' })[key] ?? key;
+  const tLabel = key => ({
+    copy: '复制', copied: '已复制', 'markdown.footnotes': '脚注',
+    'codeBlock.title': '代码块', 'codeBlock.wrap': '自动换行', 'codeBlock.unwrap': '取消换行',
+  })[key] ?? key;
+  assert.equal(typeof injected.fileMentions, 'function', '0.4 file mentions arrive through the entry injection');
+  assert.equal(typeof injected.resolveFilePath, 'function', '0.4 resolves session file paths through the entry injection');
+  assert.equal(typeof injected.resolveFileHost, 'function', '0.4 resolves the execution host through the entry injection');
   const render = (status, turnProcess) => root.render(React.createElement(View, {
     node: { data: { status, blocks, step: 1 } }, t: tLabel, turnProcess,
     renderMessageImages(props) { gallery.push(props); return React.createElement('div', { 'data-gallery': true }, 'Images'); },
@@ -81,8 +88,17 @@ test('native Markdown receives labels, streaming and file links; optional host i
   await React.act(() => render('settled'));
   assert.ok(dom.window.document.querySelector('[data-native-markdown]'), 'Memoized native Markdown is resolved through require');
   assert.equal(markdown.at(-1).labels.code.copyLabel, '复制');
+  assert.equal(markdown.at(-1).labels.code.toolbarLabels.codeLabel, '代码块');
+  assert.equal(markdown.at(-1).labels.code.toolbarLabels.wrapLabel, '自动换行');
+  assert.equal(markdown.at(-1).labels.code.toolbarLabels.unwrapLabel, '取消换行');
   assert.equal(markdown.at(-1).labels.footnotes, '脚注');
   assert.equal(markdown.at(-1).streaming, false);
+  const pathImages = markdown.at(-1).pathImages;
+  assert.equal(typeof pathImages?.resolve, 'function', '0.4 needs an owner resolver for local images');
+  assert.equal(pathImages.resolve('/tmp/report.png'), 'https://qa.test/api/file?path=%2Ftmp%2Freport.png');
+  assert.equal(pathImages.resolve('C:%5Cwork%5Creport.png'), 'https://qa.test/api/file?path=C%3A%5Cwork%5Creport.png');
+  assert.equal(pathImages.resolve('images/report.png'), undefined, 'Relative image paths stay untouched');
+  assert.equal(pathImages.resolve('\\\\server\\share\\report.png'), undefined, 'UNC paths are not browser media URLs');
   const stableLabels = markdown.at(-1).labels;
   assert.equal(gallery.at(-1).align, 'start');
   assert.equal(gallery.at(-1).images.length, 2);
@@ -91,6 +107,7 @@ test('native Markdown receives labels, streaming and file links; optional host i
   await React.act(() => render('running'));
   assert.equal(markdown.at(-1).streaming, true);
   assert.equal(markdown.at(-1).labels, stableLabels, 'Stable locale must preserve the native streaming parser cache');
+  assert.equal(markdown.at(-1).pathImages, pathImages, 'Stable image resolver must preserve the streaming parser cache');
   await React.act(() => render('settled'));
   assert.equal(markdown.at(-1).streaming, false);
   const process = { foldable: true, spec: { answerStep: 1, inlineReasoning: true }, open: false };
@@ -136,6 +153,13 @@ test('native Markdown receives labels, streaming and file links; optional host i
   await React.act(() => dom.window.document.querySelector('.dss-dr-row').click());
   assert.ok(dom.window.document.querySelector('.dss-nr-body[data-text-interaction-source]'), 'Expanded settled reasoning supports native Quote');
   const trigger = fileOwners.at(-1).getFileTriggerProps('./report.txt');
+  workingHost = { id: 'ssh-remote', cwd: '/remote/work' };
+  const remoteTrigger = fileOwners.at(-1).getFileTriggerProps('./report.txt');
+  const remoteTarget = remoteTrigger.onContextMenu();
+  assert.equal(remoteTarget.value.sessionId, 'qa-session');
+  assert.equal(remoteTarget.value.path, '/remote/work/report.txt', '0.4 uses the execution host working directory');
+  assert.equal(remoteTarget.value.hostId, 'ssh-remote', '0.4 file gestures carry the execution host id');
+  workingHost = undefined;
   liveCwd = 'C:\\workspace\\changed';
   const target = trigger.onContextMenu();
   assert.equal(target.kind, 'file');
